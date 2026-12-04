@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="supported_kernels" translatable="false">
+        <item>Linux localhost 5.15.137-android14-11-maybe-dirty #1 SMP PREEMPT Thu Jan 1 00:00:00 UTC 1970 armv8l Toybox</item>
+    </string-array>
+</resources>

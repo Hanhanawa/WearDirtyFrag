@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">WearDirtyFrag</string>
+
+    <string name="menu">Menu</string>
+    <string name="expert_mode">Expert Mode</string>
+
+    <string name="su_manager">SU Manager</string>
+    <string name="su_manager_required">Select a manager</string>
+    <string name="su_manager_missing_permission">Missing permission to read the app list</string>
+    <string name="su_manager_selected">"%1$s  (%2$s)"</string>
+    <string name="su_manager_not_found">No app with libksud.so found</string>
+    <string name="autorun">Autorun</string>
+    <string name="autorun_description">Runs the exploit after boot</string>
+    <string name="auto_reboot">Auto reboot</string>
+    <string name="auto_reboot_description">Soft reboots after root</string>
+    <string name="ksu_modules">KernelSU Modules</string>
+    <string name="modules_enabled">Enabled - modules on next reroot</string>
+    <string name="modules_disabled">Disabled - no modules on reroot</string>
+    <string name="last_run_log">Last run log</string>
+    <string name="no_logs">No logs yet</string>
+
+    <string name="run_exploit">Run exploit</string>
+    <string name="running">Running</string>
+    <string name="rooted">Rooted</string>
+    <string name="save_log">Save log to Downloads</string>
+    <string name="share_log">Share log</string>
+    <string name="copy_log">Copy log</string>
+    <string name="log_menu">Log menu</string>
+    <string name="back">Back</string>
+    <string name="export_log">Export log</string>
+    <string name="select_log">Select log</string>
+    <string name="select_recent_log">Recent run logs</string>
+    <string name="cancel_log_selection">Back without changing log</string>
+    <string name="confirm_log_selection">Confirm log selection</string>
+    <string name="log_copied">Log copied</string>
+    <string name="log_saved">Log saved</string>
+    <string name="log_sharing">Sharing log</string>
+    <string name="log_prepare_failed">Could not prepare run log</string>
+    <string name="scroll_to_bottom">Scroll to bottom</string>
+    <string name="scroll_to_top">Scroll to top</string>
+    <string name="progress_verification">Verification</string>
+    <string name="progress_verified">Verified</string>
+    <string name="progress_no_su">No su</string>
+    <string name="progress_failure">Failure</string>
+    <string name="open_su_manager">Open SU manager</string>
+    <string name="progress_reboot">Reboot</string>
+    <string name="run_step_counter">Step %1$d of %2$d</string>
+    <string name="back_to_top">Back to top</string>
+
+    <string name="status_supported_title">Supported</string>
+    <string name="status_unsupported_title">Unsupported</string>
+    <string name="status_kernel_incompatible_title">Kernel completely unsupported</string>
+    <string name="status_kernel_incompatible_sub">Root escalation is not supported on this kernel</string>
+    <string name="status_rooted_manager">Root successfully acquired and handed off.</string>
+    <string name="status_supported_sub">Supported kernel - long-press to escalate</string>
+    <string name="status_unsupported_sub">Unsupported kernel - long-press to try anyway</string>
+    <string name="status_reboot_reason">Entry spent for this boot - please reboot and try again</string>
+    <string name="status_permission_action">Action required</string>
+    <string name="status_permission_missing">Missing required permission: %1$s</string>
+    <string name="permission_read_app_list">read app list</string>
+    <string name="status_permission_and_manager_missing">Permission not granted: %1$s; no root manager selected</string>
+    <string name="status_manager_missing">No root manager selected</string>
+    <string name="status_root_check_manager">Check root manager authorization</string>
+    <string name="status_root_check_manager_sub">Root entry used. Tap to open the root manager to confirm.</string>
+    <string name="root_manager_authorization_hint">Grant this app Root access in the Root manager to correctly detect root status.</string>
+
+    <string name="log_system">SYSTEM</string>
+    <string name="log_setup">SETUP</string>
+    <string name="log_patching">PATCHING</string>
+    <string name="log_init">INIT</string>
+    <string name="log_cleanup">CLEANUP</string>
+    <string name="log_success">EXPLOIT SUCCESS</string>
+    <string name="log_failure">EXPLOIT FAILED: %1$s</string>
+    <string name="log_app_version">app version: %1$s</string>
+    <string name="log_date_time">date and time: %1$s</string>
+    <string name="log_manufacturer">manufacturer: %1$s</string>
+    <string name="log_model">model: %1$s</string>
+    <string name="log_android_version">android version: %1$s</string>
+    <string name="log_security_patch">security patch: %1$s</string>
+    <string name="log_kernel_version">kernel version: %1$s</string>
+    <string name="log_already_hooked">already hooked, skipping</string>
+    <string name="log_buffer_off">ERROR: Developer Options log buffer size is Off</string>
+    <string name="log_buffer_retry">Pick a log buffer size and retry</string>
+    <string name="log_no_manager">no SU manager selected</string>
+    <string name="log_manager_removed">%1$s is no longer installed</string>
+    <string name="log_ksud_not_found">libksud.so not found in %1$s</string>
+    <string name="log_not_vulnerable">patch: DEVICE NOT VULNERABLE</string>
+    <string name="log_exception">exception: %1$s</string>
+    <string name="log_reason_prefs">READING PREFS FAILED</string>
+    <string name="log_reason_modules">DISABLE MODULES FAILED</string>
+    <string name="log_reason_ksud">KSUD NONZERO EXIT</string>
+    <string name="log_reason_check_logs">CHECK LOGCAT &amp; DMESG</string>
+    <string name="log_reason_patch">FAILED TO PATCH FILES</string>
+
+    <string name="query_all_packages_denied">Could not list apps</string>
+    <string name="about">About</string>
+    <string name="author_title">Author</string>
+    <string name="author_name" translatable="false">星澪Star_ZER0</string>
+    <string name="author_avatar_description">Avatar of the author</string>
+    <string name="author_homepage">Author homepage</string>
+    <string name="author_homepage_subtitle" translatable="false">star0.cc</string>
+    <string name="github_project">GitHub project</string>
+    <string name="github_project_subtitle" translatable="false">Star-ZER0/WearDirtyFrag</string>
+</resources>

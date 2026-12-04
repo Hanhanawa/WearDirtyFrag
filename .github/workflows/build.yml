@@ -1,0 +1,137 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ko-select-tests:
+    name: Native selection logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and run tests/ko_select_test.c
+        run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jniLibs \
+             tests/ko_select_test.c -o /tmp/ko_select_test
+          /tmp/ko_select_test
+
+  build-lkms:
+    name: LKMs / ${{ matrix.kmi }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        kmi:
+          - android12-5.10
+          - android13-5.10
+          - android13-5.15
+          - android14-5.15
+          - android14-6.1
+          - android15-6.6
+          - android16-6.12
+          - android17-6.18
+    container:
+      image: ghcr.io/ylarod/ddk-min:${{ matrix.kmi }}-20260828
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build dfroot.ko
+        run: |
+          cd lkm
+          make -j$(nproc)
+          mkdir -p $GITHUB_WORKSPACE/out
+          cp dfroot.ko $GITHUB_WORKSPACE/out/dfroot-${{ matrix.kmi }}.ko
+          make clean
+
+      - name: Upload WearDirtyFrag kernel module
+        uses: actions/upload-artifact@v7
+        with:
+          name: WearDirtyFrag-lkm-${{ matrix.kmi }}
+          path: out/dfroot-${{ matrix.kmi }}.ko
+
+  build-weardirtyfrag:
+    needs: build-lkms
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate signing config
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "::error::Signing secrets not configured. KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD are required for release builds."
+            exit 1
+          fi
+
+      - name: Create keystore
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/keystore.jks
+          ls -l app/keystore.jks
+
+      - name: Download DF LKMs
+        uses: actions/download-artifact@v7
+        with:
+          pattern: WearDirtyFrag-lkm-*
+          merge-multiple: true
+          path: app/src/main/jniLibs/ko/
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test kernel support classification
+        run: |
+          mkdir -p "$RUNNER_TEMP/kernel-support-tests"
+          javac --release 11 -d "$RUNNER_TEMP/kernel-support-tests" \
+            app/src/main/java/cc/star0/wear/dirtyfrag/KernelSupport.java tests/KernelSupportTest.java
+          java -cp "$RUNNER_TEMP/kernel-support-tests" cc.star0.wear.dirtyfrag.KernelSupportTest \
+            app/src/main/res/values/supported_kernels.xml app/src/main/jniLibs/ko
+
+      - name: Build WearDirtyFrag APK
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/app/keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ./gradlew :app:assembleDebug
+          else
+            ./gradlew :app:assembleRelease
+          fi
+
+      - name: Stage WearDirtyFrag release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          cp app/build/outputs/apk/release/WearDirtyFrag.apk "WearDirtyFrag-${GITHUB_REF_NAME}.apk"
+          ls -l WearDirtyFrag-*.apk
+
+      - name: Upload WearDirtyFrag APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: WearDirtyFrag
+          path: |
+            app/build/outputs/apk/release/WearDirtyFrag.apk
+            app/build/outputs/apk/debug/WearDirtyFrag.apk
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: WearDirtyFrag-*.apk
+          generate_release_notes: true

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu">菜单</string>
+    <string name="expert_mode">专家模式</string>
+
+    <string name="su_manager">Root 管理器</string>
+    <string name="su_manager_required">请选择管理器</string>
+    <string name="su_manager_missing_permission">缺少读取应用列表权限</string>
+    <string name="su_manager_selected">%1$s（%2$s）</string>
+    <string name="su_manager_not_found">未找到包含 libksud.so 的应用</string>
+    <string name="autorun">开机自动提权</string>
+    <string name="autorun_description">开机后自动提权</string>
+    <string name="auto_reboot">自动软重启</string>
+    <string name="auto_reboot_description">提权成功后软重启</string>
+    <string name="ksu_modules">KernelSU 模块</string>
+    <string name="modules_enabled">已启用，下次提权时加载模块</string>
+    <string name="modules_disabled">已禁用，下次提权时跳过模块</string>
+    <string name="last_run_log">上次运行日志</string>
+    <string name="no_logs">暂无日志</string>
+
+    <string name="run_exploit">开始提权</string>
+    <string name="running">提权中</string>
+    <string name="rooted">已提权</string>
+    <string name="save_log">将日志保存到下载目录</string>
+    <string name="share_log">分享日志</string>
+    <string name="copy_log">复制日志</string>
+    <string name="log_menu">日志菜单</string>
+    <string name="back">返回</string>
+    <string name="export_log">导出日志</string>
+    <string name="select_log">选择日志</string>
+    <string name="select_recent_log">最近 5 次运行日志</string>
+    <string name="cancel_log_selection">返回，不更改日志</string>
+    <string name="confirm_log_selection">确认选择日志</string>
+    <string name="log_copied">已复制日志</string>
+    <string name="log_saved">已保存日志</string>
+    <string name="log_sharing">正在分享</string>
+    <string name="log_prepare_failed">无法准备运行日志</string>
+    <string name="scroll_to_bottom">滚动到底部</string>
+    <string name="scroll_to_top">滚动到顶部</string>
+    <string name="progress_verification">验证</string>
+    <string name="progress_verified">已验证</string>
+    <string name="progress_no_su">未获取 su</string>
+    <string name="progress_failure">提权失败</string>
+    <string name="open_su_manager">打开 SU 管理器</string>
+    <string name="progress_reboot">请重启</string>
+    <string name="run_step_counter">第 %1$d 步 / 共 %2$d 步</string>
+    <string name="back_to_top">回到顶部</string>
+
+    <string name="status_supported_title">已支持</string>
+    <string name="status_unsupported_title">内核未支持</string>
+    <string name="status_kernel_incompatible_title">内核完全不支持</string>
+    <string name="status_kernel_incompatible_sub">不支持此内核提权</string>
+    <string name="status_rooted_manager">已成功提权 Root 并移交权限</string>
+    <string name="status_supported_sub">已支持当前内核，长按以提权</string>
+    <string name="status_unsupported_sub">未支持当前内核，长按仍可尝试</string>
+    <string name="status_reboot_reason">提权入口已用掉，请重启后再试</string>
+    <string name="status_permission_action">需要进行操作</string>
+    <string name="status_permission_missing">未授予%1$s</string>
+    <string name="permission_read_app_list">读取应用列表权限</string>
+    <string name="status_permission_and_manager_missing">未授予%1$s，未选择 Root 管理器</string>
+    <string name="status_manager_missing">未选择 Root 管理器</string>
+    <string name="status_root_check_manager">检查 Root 管理器授权</string>
+    <string name="status_root_check_manager_sub">提权入口已使用，点击打开 Root 管理器确认</string>
+    <string name="root_manager_authorization_hint">请在 Root 管理器中给予本应用 Root 权限才能正确检测提权状态</string>
+
+    <string name="log_system">系统信息</string>
+    <string name="log_setup">准备</string>
+    <string name="log_patching">修补文件</string>
+    <string name="log_init">初始化</string>
+    <string name="log_cleanup">清理</string>
+    <string name="log_success">提权成功</string>
+    <string name="log_failure">提权失败：%1$s</string>
+    <string name="log_app_version">应用版本：%1$s</string>
+    <string name="log_date_time">日期和时间：%1$s</string>
+    <string name="log_manufacturer">制造商：%1$s</string>
+    <string name="log_model">设备型号：%1$s</string>
+    <string name="log_android_version">Android 版本：%1$s</string>
+    <string name="log_security_patch">安全补丁：%1$s</string>
+    <string name="log_kernel_version">内核版本：%1$s</string>
+    <string name="log_already_hooked">已检测到提权挂钩，跳过本次运行</string>
+    <string name="log_buffer_off">开发者选项中的「日志缓冲区大小」已关闭</string>
+    <string name="log_buffer_retry">请选择一个日志缓冲区大小后再重试</string>
+    <string name="log_no_manager">尚未选择 Root 管理器</string>
+    <string name="log_manager_removed">%1$s 已卸载</string>
+    <string name="log_ksud_not_found">在 %1$s 中找不到 libksud.so</string>
+    <string name="log_not_vulnerable">修补检查显示设备不受此漏洞影响</string>
+    <string name="log_exception">异常：%1$s</string>
+    <string name="log_reason_prefs">读取应用设置失败</string>
+    <string name="log_reason_modules">停用模块失败</string>
+    <string name="log_reason_ksud">ksud 退出并返回错误</string>
+    <string name="log_reason_check_logs">请检查 logcat 和 dmesg 日志</string>
+    <string name="log_reason_patch">修补文件失败</string>
+
+    <string name="query_all_packages_denied">无法获取应用列表</string>
+    <string name="about">关于</string>
+    <string name="author_title">作者</string>
+    <string name="author_name" translatable="false">星澪Star_ZER0</string>
+    <string name="author_avatar_description">作者头像</string>
+    <string name="author_homepage">作者主页</string>
+    <string name="github_project">GitHub 项目</string>
+</resources>

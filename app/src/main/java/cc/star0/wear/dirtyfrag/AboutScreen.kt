@@ -4,12 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,42 +85,20 @@ fun AboutScreen(
             )
         }
         item(key = "author_gap") { Box(Modifier) }
-        item(key = "author_avatar") {
-            Box(listTextItem(spec), contentAlignment = Alignment.Center) {
-                Image(
-                    painter = painterResource(R.drawable.star_zer0),
-                    contentDescription = stringResource(R.string.author_avatar_description),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(WearLayout.avatarSize).clip(CircleShape),
-                )
-            }
-        }
-        item(key = "author_identity") {
-            Column(
-                modifier = listTextItem(spec),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(WearLayout.compactSpacing),
-            ) {
-                Text(
-                    text = stringResource(R.string.author_title),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(R.string.author_name),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-        item(key = "author_homepage") {
+        item(key = "author_chip") {
             Button(
                 onClick = { onOpenUrl(AuthorUrl) },
                 colors = ButtonDefaults.filledTonalButtonColors(),
-                label = { Text(stringResource(R.string.author_homepage), maxLines = 1) },
+                label = { Text(stringResource(R.string.author_name), maxLines = 1) },
                 secondaryLabel = { Text(stringResource(R.string.author_homepage_subtitle), maxLines = 2) },
-                icon = { Icon(Icons.Rounded.Home, null, Modifier.size(ButtonDefaults.IconSize)) },
+                icon = {
+                    Image(
+                        painter = painterResource(R.drawable.star_zer0),
+                        contentDescription = stringResource(R.string.author_avatar_description),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(ButtonDefaults.IconSize).clip(CircleShape),
+                    )
+                },
                 modifier = listItem(spec, minListPadding = true),
                 transformation = SurfaceTransformation(spec),
             )

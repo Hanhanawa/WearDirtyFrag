@@ -95,6 +95,7 @@
 
     <string name="query_all_packages_denied">Could not list apps</string>
     <string name="about">About</string>
+    <string name="about_app_version">%1$s (%2$d)</string>
     <string name="author_title">Author</string>
     <string name="author_name" translatable="false">星澪Star_ZER0</string>
     <string name="author_avatar_description">Avatar of the author</string>
@@ -102,4 +103,9 @@
     <string name="author_homepage_subtitle" translatable="false">star0.cc</string>
     <string name="github_project">GitHub project</string>
     <string name="github_project_subtitle" translatable="false">Star-ZER0/WearDirtyFrag</string>
+
+    <string name="run_settings">Run settings</string>
+    <string name="boot_settings">Boot settings</string>
+    <string name="run_step_short">%1$d / %2$d</string>
+    <string name="run_confirmation">Run the exploit now?</string>
 </resources>

@@ -1,44 +1,34 @@
 package cc.star0.wear.dirtyfrag
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
-import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
-import androidx.wear.compose.foundation.rotary.rotaryScrollable
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
-import androidx.wear.compose.material3.FilledIconButton
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ProgressIndicatorDefaults
 import androidx.wear.compose.material3.SegmentedCircularProgressIndicator
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 
 @Composable
@@ -48,160 +38,110 @@ fun RunScreen(
     onOpenManager: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val ringColors = when {
-        state.running -> ProgressIndicatorDefaults.colors()
-        state.rooted -> ProgressIndicatorDefaults.colors(
-            indicatorColor = RunSuccessGreen,
-            trackColor = RunSuccessGreen.copy(alpha = 0.25f),
-        )
-        else -> ProgressIndicatorDefaults.colors(
-            indicatorColor = RunFailedRed,
-            trackColor = RunFailedRed.copy(alpha = 0.25f),
-        )
+    val listState = rememberTransformingLazyColumnState()
+    val pending = state.rootAuthorizationPending || state.hookedNoRoot
+    val title = stringResource(
+        when {
+            state.running -> R.string.running
+            state.rooted -> R.string.rooted
+            pending -> R.string.status_root_check_manager
+            else -> R.string.progress_failure
+        },
+    )
+    val container = when {
+        state.running || pending -> MaterialTheme.colorScheme.primaryContainer
+        state.rooted -> MaterialTheme.colorScheme.tertiaryContainer
+        else -> MaterialTheme.colorScheme.errorContainer
     }
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
-    ) {
-        SegmentedCircularProgressIndicator(
-            segmentCount = UiState.RUN_STEPS,
-            segmentValue = { it < state.runStep },
-            colors = ringColors,
-            enabled = true,
-            modifier = Modifier
-                .fillMaxSize(),
-        )
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(
-                    when {
-                        state.running -> R.string.running
-                        state.rooted -> R.string.rooted
-                        else -> R.string.progress_failure
-                    },
-                ),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(R.string.run_step_counter, state.runStep, UiState.RUN_STEPS),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    val contentColor = when {
+        state.running || pending -> MaterialTheme.colorScheme.onPrimaryContainer
+        state.rooted -> MaterialTheme.colorScheme.onTertiaryContainer
+        else -> MaterialTheme.colorScheme.onErrorContainer
+    }
+    LaunchedEffect(state.running, state.logLines.size) {
+        if (!state.running) {
+            listState.scrollToItem(0)
+            return@LaunchedEffect
         }
-        LogTape(
-            lines = state.logLines,
-            isRunning = state.running,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxSize()
-                .padding(vertical = 72.dp),
-        )
-        if (state.running) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = (-20).dp),
-            )
-        } else if (state.rooted) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = (-20).dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                FilledIconButton(
-                    onClick = onBack,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = RunSuccessGreen,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                ) {
-                    Icon(
-                        Icons.Filled.Check,
-                        contentDescription = stringResource(R.string.progress_verified),
-                        Modifier.size(ButtonDefaults.IconSize),
-                    )
-                }
-                FilledIconButton(onClick = onOpenManager) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(R.string.open_su_manager),
-                        Modifier.size(ButtonDefaults.IconSize),
-                    )
-                }
-            }
-        } else {
-            FilledIconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = (-20).dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-            ) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = stringResource(android.R.string.cancel),
-                    Modifier.size(ButtonDefaults.IconSize),
-                )
-            }
+        if (state.logLines.isNotEmpty()) {
+            listState.scrollToItem(state.logLines.size + 1)
         }
     }
-}
-
-@Composable
-private fun LogTape(
-    lines: List<LogLine>,
-    isRunning: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val listState = rememberLazyListState()
-    val focusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(isRunning, lines.size) {
-        if (isRunning && lines.isNotEmpty()) {
-            listState.scrollToItem(lines.lastIndex)
-        }
-    }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxWidth(0.82f)
-            .padding(horizontal = 20.dp)
-            .then(
-                if (isRunning) {
-                    Modifier
-                } else {
-                    Modifier
-                        .requestFocusOnHierarchyActive()
-                        .rotaryScrollable(
-                            behavior = RotaryScrollableDefaults.behavior(listState),
-                            focusRequester = focusRequester,
-                        )
+    WearScreenList(
+        title = title,
+        modifier = modifier,
+        onBack = onBack.takeUnless { state.running },
+        listState = listState,
+    ) { spec ->
+        item(key = "progress") {
+            Card(
+                modifier = listItem(spec, minListPadding = true).semantics {
+                    liveRegion = LiveRegionMode.Polite
                 },
-            ),
-        state = listState,
-        userScrollEnabled = !isRunning,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        items(lines) { line ->
+                colors = CardDefaults.cardColors(containerColor = container, contentColor = contentColor),
+                contentPadding = WearLayout.cardPadding,
+                transformation = SurfaceTransformation(spec),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(WearLayout.itemSpacing),
+                ) {
+                    Box(Modifier.size(ProgressSize), contentAlignment = Alignment.Center) {
+                        SegmentedCircularProgressIndicator(
+                            segmentCount = UiState.RUN_STEPS,
+                            segmentValue = { it < state.runStep },
+                            colors = ProgressIndicatorDefaults.colors(
+                                indicatorColor = contentColor,
+                                trackColor = contentColor.copy(alpha = 0.2f),
+                            ),
+                        )
+                        Text(
+                            text = stringResource(R.string.run_step_short, state.runStep, UiState.RUN_STEPS),
+                            style = MaterialTheme.typography.numeralSmall,
+                            color = contentColor,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.run_step_counter, state.runStep, UiState.RUN_STEPS),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = contentColor,
+                        textAlign = TextAlign.Center,
+                    )
+                    if (pending && !state.running && !state.rooted) {
+                        Text(
+                            text = stringResource(R.string.root_manager_authorization_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = contentColor,
+                        )
+                    }
+                }
+            }
+        }
+        if (!state.running && (state.rooted || pending)) {
+            item(key = "open-manager") {
+                Button(
+                    onClick = onOpenManager,
+                    colors = ButtonDefaults.filledVariantButtonColors(),
+                    icon = { Icon(Icons.Rounded.Terminal, null, Modifier.size(ButtonDefaults.IconSize)) },
+                    modifier = listItem(spec, minListPadding = true),
+                    transformation = SurfaceTransformation(spec),
+                ) { Text(stringResource(R.string.open_su_manager)) }
+            }
+        }
+        items(state.logLines.size) { index ->
+            val line = state.logLines[index]
             Text(
                 text = line.text,
-                color = if (line.header) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyExtraSmall,
+                color = if (line.header) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = if (line.header) MaterialTheme.typography.labelMedium
+                    else MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = listTextItem(spec).padding(horizontal = WearLayout.sectionPadding),
             )
         }
     }
 }
+
+private val ProgressSize = 72.dp

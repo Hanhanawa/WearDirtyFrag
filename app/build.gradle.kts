@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("cc.star0.wear.lib.cnwearoverlay") version "1.2.4"
+    id("cc.star0.wear.lib.cnwearoverlay") version "1.3.0"
 }
 
 android {

@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.wear.compose.material3.AppScaffold
 import java.io.File
 import java.util.concurrent.Executors
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -40,7 +39,6 @@ class MainActivity : ComponentActivity() {
     private var suManagers by mutableStateOf(listOf<SuManagerEntry>())
 
     private var showSuManagerDialog by mutableStateOf(false)
-    private var showMenuDialog by mutableStateOf(false)
     private var showRunScreen by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,15 +94,6 @@ class MainActivity : ComponentActivity() {
             },
             onDismiss = { showSuManagerDialog = false },
         )
-        MenuDialog(
-            visible = showMenuDialog,
-            expertMode = state.expertMode,
-            onExpertModeChange = { checked ->
-                state.expertMode = checked
-                prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
-            },
-            onDismiss = { showMenuDialog = false },
-        )
     }
 
     @androidx.compose.runtime.Composable
@@ -127,7 +116,6 @@ class MainActivity : ComponentActivity() {
                         if (state.hasPackageVisibility) showSuManagerDialog = true
                         else requestPackageVisibility()
                     },
-                    onOpenMenu = { showMenuDialog = true },
                     onOpenLog = { openLatestLog { navController.navigate("log") } },
                     onRequestPackageVisibility = { requestPackageVisibility() },
                     onExpertModeChange = { checked ->

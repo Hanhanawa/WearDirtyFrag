@@ -51,8 +51,8 @@
     <string name="status_kernel_incompatible_title">内核完全不支持</string>
     <string name="status_kernel_incompatible_sub">不支持此内核提权</string>
     <string name="status_rooted_manager">已成功提权 Root 并移交权限</string>
-    <string name="status_supported_sub">已支持当前内核，长按以提权</string>
-    <string name="status_unsupported_sub">未支持当前内核，长按仍可尝试</string>
+    <string name="status_supported_sub">已支持当前内核</string>
+    <string name="status_unsupported_sub">未支持当前内核，仍可尝试</string>
     <string name="status_reboot_reason">提权入口已用掉，请重启后再试</string>
     <string name="status_permission_action">需要进行操作</string>
     <string name="status_permission_missing">未授予%1$s</string>
@@ -101,5 +101,10 @@
     <string name="run_settings">运行设置</string>
     <string name="boot_settings">开机设置</string>
     <string name="run_step_short">%1$d / %2$d</string>
+    <string name="run_step_phase_setup">准备</string>
+    <string name="run_step_phase_exploit">修补文件</string>
+    <string name="run_step_phase_init">初始化</string>
+    <string name="run_step_phase_cleanup">清理</string>
+    <string name="run_hold_hint">长按开始</string>
     <string name="run_confirmation">确认立即开始提权？</string>
 </resources>

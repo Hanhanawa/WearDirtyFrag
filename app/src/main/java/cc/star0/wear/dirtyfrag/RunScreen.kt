@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,6 +30,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ProgressIndicatorDefaults
 import androidx.wear.compose.material3.SegmentedCircularProgressIndicator
 import androidx.wear.compose.material3.SurfaceTransformation
+import kotlinx.coroutines.flow.first
 import androidx.wear.compose.material3.Text
 
 @Composable
@@ -64,7 +66,10 @@ fun RunScreen(
             return@LaunchedEffect
         }
         if (state.logLines.isNotEmpty()) {
-            listState.scrollToItem(state.logLines.size + 1)
+            // Wait for layout to include the latest log batch before choosing the last item.
+            val totalItemsCount = snapshotFlow { listState.layoutInfo.totalItemsCount }
+                .first { it >= state.logLines.size + 2 }
+            listState.animateScrollToItem(totalItemsCount - 1)
         }
     }
     WearScreenList(
@@ -103,7 +108,13 @@ fun RunScreen(
                         )
                     }
                     Text(
-                        text = stringResource(R.string.run_step_counter, state.runStep, UiState.RUN_STEPS),
+                        text = when (state.exploitPhase) {
+                            "setup" -> stringResource(R.string.run_step_phase_setup)
+                            "exploit" -> stringResource(R.string.run_step_phase_exploit)
+                            "init" -> stringResource(R.string.run_step_phase_init)
+                            "cleanup" -> stringResource(R.string.run_step_phase_cleanup)
+                            else -> stringResource(R.string.run_step_counter, state.runStep, UiState.RUN_STEPS)
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = contentColor,
                         textAlign = TextAlign.Center,

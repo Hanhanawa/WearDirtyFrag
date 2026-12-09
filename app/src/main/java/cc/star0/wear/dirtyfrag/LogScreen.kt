@@ -47,7 +47,8 @@ fun LogScreen(
         if (lines.isNotEmpty()) {
             item(key = "jump-to-end") {
                 Button(
-                    onClick = { scope.launch { listState.animateScrollToItem(lines.size + 2) } },
+                    onClick = { scope.launch { listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1) } },
+                    enabled = listState.canScrollForward,
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     icon = { Icon(Icons.Rounded.ArrowDownward, null, Modifier.size(ButtonDefaults.IconSize)) },
                     modifier = listItem(spec, minListPadding = true),
@@ -76,6 +77,7 @@ fun LogScreen(
             item(key = "jump-to-start") {
                 Button(
                     onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                    enabled = listState.canScrollBackward,
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     modifier = listItem(spec, minListPadding = true),
                     transformation = SurfaceTransformation(spec),

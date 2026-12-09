@@ -3,8 +3,12 @@ package cc.star0.wear.dirtyfrag
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -18,7 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -36,6 +42,8 @@ import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -57,6 +65,7 @@ fun StatusCard(
     val permissionMissing = !state.hasPackageVisibility
     val managerMissing = state.suManagerPkg == null
     val setupRequired = permissionMissing || managerMissing
+    val actionable = setupRequired || state.rooted || state.rootAuthorizationPending
     val red = setupRequired ||
         (!state.rooted && !state.rootAuthorizationPending &&
             (state.hookedNoRoot || state.failed || !state.kernelSupported))
@@ -77,7 +86,9 @@ fun StatusCard(
     var showAccessibleConfirmation by remember { mutableStateOf(false) }
     val runLabel = stringResource(R.string.run_exploit)
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val buttonPressed by interactionSource.collectIsPressedAsState()
+    var cardPressed by remember { mutableStateOf(false) }
+    val pressed = buttonPressed || cardPressed
     val hold = remember { Animatable(0f) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(pressed, state.runEnabled) {
@@ -108,54 +119,101 @@ fun StatusCard(
             }
         }
     }
-    Button(
-        onClick = {
-            when {
-                permissionMissing -> onRequestPackageVisibility()
-                managerMissing -> onPickSuManager()
-                state.rooted || state.rootAuthorizationPending -> onOpenManager()
+    val statusModifier = modifier.fillMaxWidth().semantics {
+        if (state.runEnabled) {
+            customActions = listOf(CustomAccessibilityAction(runLabel) {
+                showAccessibleConfirmation = true
+                true
+            })
+        }
+    }
+    val statusIcon: @Composable () -> Unit = {
+        Icon(
+            imageVector = statusGlyph(state),
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize),
+        )
+    }
+    val statusLabel: @Composable () -> Unit = {
+        Text(
+            text = statusTitle(state),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    val secondaryLabel: @Composable () -> Unit = {
+        Text(
+            text = if (state.runEnabled) {
+                "${statusSubtitle(state)}\n${stringResource(R.string.run_hold_hint)}"
+            } else {
+                statusSubtitle(state)
+            },
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (actionable) {
+        Button(
+            onClick = {
+                when {
+                    permissionMissing -> onRequestPackageVisibility()
+                    managerMissing -> onPickSuManager()
+                    state.rooted || state.rootAuthorizationPending -> onOpenManager()
+                }
+            },
+            interactionSource = interactionSource,
+            containerPainter = statusPainter,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = statusBackground,
+                contentColor = statusContent,
+                secondaryContentColor = statusContent,
+                iconColor = statusContent,
+            ),
+            transformation = transformation,
+            modifier = statusModifier,
+            icon = { statusIcon() },
+            label = { statusLabel() },
+            secondaryLabel = { secondaryLabel() },
+        )
+    }
+    if (!actionable) {
+        Card(
+            containerPainter = statusPainter,
+            colors = CardDefaults.cardWithContainerPainterColors(
+                contentColor = statusContent,
+            ),
+            contentPadding = ButtonDefaults.ContentPadding,
+            transformation = transformation,
+            modifier = statusModifier.then(
+                if (state.runEnabled) {
+                    // Observe holds without adding a tap action to the non-clickable card.
+                    Modifier.pointerInput(Unit) {
+                        detectTapGestures(onPress = {
+                            cardPressed = true
+                            try {
+                                tryAwaitRelease()
+                            } finally {
+                                cardPressed = false
+                            }
+                        })
+                    }
+                } else {
+                    Modifier
+                },
+            ),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ButtonDefaults.IconSpacing),
+            ) {
+                statusIcon()
+                Column(Modifier.weight(1f)) {
+                    statusLabel()
+                    secondaryLabel()
+                }
             }
-        },
-        enabled = true,
-        interactionSource = interactionSource,
-        containerPainter = statusPainter,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = statusBackground,
-            contentColor = statusContent,
-            secondaryContentColor = statusContent,
-            iconColor = statusContent,
-        ),
-        transformation = transformation,
-        modifier = modifier.fillMaxWidth().semantics {
-            if (state.runEnabled) {
-                customActions = listOf(CustomAccessibilityAction(runLabel) {
-                    showAccessibleConfirmation = true
-                    true
-                })
-            }
-        },
-        icon = {
-            Icon(
-                imageVector = statusGlyph(state),
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize),
-            )
-        },
-        label = {
-            Text(
-                text = statusTitle(state),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        secondaryLabel = {
-            Text(
-                text = statusSubtitle(state),
-                maxLines = Int.MAX_VALUE,
-                overflow = TextOverflow.Clip,
-            )
-        },
-    )
+        }
+    }
     AlertDialog(
         visible = showAccessibleConfirmation && state.runEnabled,
         onDismissRequest = { showAccessibleConfirmation = false },

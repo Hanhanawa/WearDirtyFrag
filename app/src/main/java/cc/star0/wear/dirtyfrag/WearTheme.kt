@@ -1,12 +1,15 @@
 package cc.star0.wear.dirtyfrag
 
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.MotionScheme
@@ -48,10 +51,8 @@ private val DirtyFragColors = ColorScheme(
 internal object WearLayout {
     val itemSpacing = 4.dp
     val compactSpacing = 2.dp
-    val iconSpacing = 8.dp
-    val cardPadding = PaddingValues(10.dp)
-    val sectionPadding = 8.dp
-    val avatarSize = 64.dp
+    val cardPadding = CardDefaults.ContentPadding
+    val sectionPadding = ButtonDefaults.ContentPadding.calculateStartPadding(LayoutDirection.Ltr)
 }
 
 @Composable

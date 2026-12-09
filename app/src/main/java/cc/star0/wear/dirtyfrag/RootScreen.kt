@@ -2,7 +2,7 @@ package cc.star0.wear.dirtyfrag
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -33,7 +33,6 @@ fun RootScreen(
     onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
     onPickSuManager: () -> Unit,
-    onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
     onOpenLog: () -> Unit,
     onRequestPackageVisibility: () -> Unit,
     onExpertModeChange: (Boolean) -> Unit,
@@ -205,24 +204,23 @@ fun RootScreen(
         }
         item {
             val hasLogs = state.availableLogFileNames.isNotEmpty()
+            val logContent: @Composable ColumnScope.() -> Unit = { LastRunLogContent(state) }
             if (hasLogs) {
                 Card(
                     onClick = onOpenLog,
                     transformation = SurfaceTransformation(transformationSpec),
                     contentPadding = WearLayout.cardPadding,
                     modifier = listItem(transformationSpec, minListPadding = true),
-                ) {
-                    LastRunLogContent(state)
-                }
-            } else {
-                Card(
-                    transformation = SurfaceTransformation(transformationSpec),
-                    contentPadding = WearLayout.cardPadding,
-                    modifier = listItem(transformationSpec, minListPadding = true),
-                ) {
-                    LastRunLogContent(state)
-                }
+                    content = logContent,
+                )
+                return@item
             }
+            Card(
+                transformation = SurfaceTransformation(transformationSpec),
+                contentPadding = WearLayout.cardPadding,
+                modifier = listItem(transformationSpec, minListPadding = true),
+                content = logContent,
+            )
         }
         item {
             Button(

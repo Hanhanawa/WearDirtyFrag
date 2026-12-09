@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalScrollCaptureInProgress
 import androidx.compose.ui.res.stringResource
@@ -36,6 +38,9 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.material3.lazy.ResponsiveTransformationSpec
+import androidx.wear.compose.material3.lazy.TransformationVariableSpec
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Button
@@ -93,9 +98,17 @@ internal fun WearScreenList(
     onBack: (() -> Unit)? = null,
     backToTop: Boolean = false,
     listState: TransformingLazyColumnState = rememberTransformingLazyColumnState(),
+    timeText: (@Composable () -> Unit)? = null,
     content: TransformingLazyColumnScope.(TransformationSpec) -> Unit,
 ) {
-    val spec = rememberTransformationSpec()
+    val spec = rememberWearTransformationSpec()
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val fling = ScrollableDefaults.flingBehavior()
+    val behavior = RotaryScrollableDefaults.behavior(listState, fling)
+    // The 1.7.2 factory also creates a new accumulator on every call.
+    // Keep crown scroll animations alive across recompositions.
+    val rotaryBehavior = remember(listState, fling, density, configuration) { behavior }
     val scope = rememberCoroutineScope()
     val hasFooter = onBack != null || backToTop
     val footerIcon = if (backToTop) Icons.Rounded.VerticalAlignTop else Icons.AutoMirrored.Rounded.ArrowBack
@@ -104,10 +117,13 @@ internal fun WearScreenList(
         if (backToTop) scope.launch { listState.animateScrollToItem(0) }
         if (!backToTop) onBack?.invoke()
     }
-    val round = LocalConfiguration.current.isScreenRound
+    val footerEnabled = !backToTop || listState.canScrollBackward
+    val round = configuration.isScreenRound
     val listContent: @Composable (PaddingValues) -> Unit = { contentPadding ->
         TransformingLazyColumn(
             state = listState,
+            flingBehavior = fling,
+            rotaryScrollableBehavior = rotaryBehavior,
             contentPadding = contentPadding,
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -120,6 +136,7 @@ internal fun WearScreenList(
                     Button(
                         colors = ButtonDefaults.filledVariantButtonColors(),
                         onClick = footerAction,
+                        enabled = footerEnabled,
                         icon = { Icon(footerIcon, contentDescription = null) },
                         modifier = listItem(spec, minListPadding = true),
                         transformation = SurfaceTransformation(spec),
@@ -132,10 +149,12 @@ internal fun WearScreenList(
         ScreenScaffold(
             scrollState = listState,
             modifier = modifier,
+            timeText = timeText,
             scrollIndicator = { if (!LocalScrollCaptureInProgress.current) ScrollIndicator(listState) },
             edgeButton = {
                 EdgeButton(
                     onClick = footerAction,
+                    enabled = footerEnabled,
                     modifier = Modifier.scrollable(
                         listState,
                         orientation = Orientation.Vertical,
@@ -150,6 +169,7 @@ internal fun WearScreenList(
     ScreenScaffold(
         scrollState = listState,
         modifier = modifier,
+        timeText = timeText,
         scrollIndicator = { if (!LocalScrollCaptureInProgress.current) ScrollIndicator(listState) },
     ) { listContent(it) }
 }
@@ -199,3 +219,21 @@ internal fun LogEmptyState() {
         )
     }
 }
+
+@Composable
+internal fun rememberWearTransformationSpec(): TransformationSpec {
+    if (LocalConfiguration.current.isScreenRound) return rememberTransformationSpec()
+    return rememberTransformationSpec(SquareSmallScreenSpec, SquareLargeScreenSpec)
+}
+
+private val SquareItemSpec = TransformationVariableSpec(1f)
+private val SquareSmallScreenSpec = ResponsiveTransformationSpec.smallScreen(
+    containerAlpha = SquareItemSpec,
+    contentAlpha = SquareItemSpec,
+    scale = SquareItemSpec,
+)
+private val SquareLargeScreenSpec = ResponsiveTransformationSpec.largeScreen(
+    containerAlpha = SquareItemSpec,
+    contentAlpha = SquareItemSpec,
+    scale = SquareItemSpec,
+)
